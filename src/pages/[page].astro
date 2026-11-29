@@ -1,7 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { longDate } from '../lib/util';
+import { longDay } from '../lib/util';
 
 // Policy pages: /privacy/, /terms/, /refunds/, /accessibility/ (edited under "Pages" in the admin).
 export async function getStaticPaths() {
@@ -15,7 +15,7 @@ const { Content } = await render(p);
   <section class="band band--tight">
     <div class="wrap narrow" style="display:flex;flex-direction:column;gap:22px">
       <h1 class="display page">{p.data.title}</h1>
-      <p class="crumbs">Last updated {longDate(p.data.updated)}</p>
+      <p class="crumbs">Last updated {longDay(p.data.updated)}</p>
       <div class="prose"><Content /></div>
     </div>
   </section>
