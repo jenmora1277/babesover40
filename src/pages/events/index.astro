@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventLists from '../../components/EventLists.astro';
+import { getEvents } from '../../lib/util';
+import img from '../../assets/uploads/sound-healing-3.webp';
+const { upcoming, past } = await getEvents();
+---
+<Base
+  title="Events for Women Over 40 in Miami | Pilates, Wellness Talks & More | B40"
+  description="Upcoming Babes Over 40 events in Miami: Pilates mornings, yacht Pilates, menopause and healthy-aging talks with doctors, spin parties and happy hours for women over 40."
+  image={img}
+  imageAlt="B40 members stretching on pink mats at an outdoor Pilates class in Miami"
+>
+  <section class="band band--tint">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Events</span></nav>
+          <h1 class="display page">Events for women <em>over 40</em> in Miami</h1>
+        </div>
+        <p class="lede">Small groups, beautiful places, and a room full of women in the same season of life. Most events are $20 to $225 and fill fast.</p>
+      </div>
+      <EventLists upcoming={upcoming} past={past} />
+    </div>
+  </section>
+</Base>

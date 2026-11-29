@@ -1,0 +1,99 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getEvents, longDate, timeRange, money, mapsUrl, endsAt, shortDate, type Ev } from '../../lib/util';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const { all } = await getEvents();
+  return all.map((e) => ({ params: { slug: e.id }, props: { e } }));
+}
+const { e } = Astro.props as { e: Ev };
+const d = e.data;
+const { Content } = await render(e);
+const isPast = +endsAt(e) < Date.now();
+const where = d.online ? 'Online' : [d.venue, d.address].filter(Boolean).join(', ');
+const url = new URL(`/events/${e.id}/`, Astro.site).href;
+const hasStreet = !!d.address && /\d/.test(d.address);
+const canBuy = !isPast && d.status === 'On sale' && d.ticketUrl;
+const posterAbs = d.poster ? new URL((await getImage({ src: d.poster, width: 1200, format: 'jpg' })).src, Astro.site).href : undefined;
+
+const statusMap: Record<string, string> = {
+  Cancelled: 'https://schema.org/EventCancelled',
+  Postponed: 'https://schema.org/EventPostponed',
+};
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: d.title,
+    description: d.summary,
+    startDate: d.start.toISOString(),
+    ...(d.end && { endDate: d.end.toISOString() }),
+    eventStatus: statusMap[d.status] ?? 'https://schema.org/EventScheduled',
+    eventAttendanceMode: d.online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+    location: d.online
+      ? { '@type': 'VirtualLocation', url: d.ticketUrl || url }
+      : { '@type': 'Place', name: d.venue, address: hasStreet ? d.address : 'Miami, FL' },
+    ...(posterAbs && { image: [posterAbs] }),
+    organizer: { '@type': 'Organization', name: site.name, url: 'https://www.babesover40.com/' },
+    performer: { '@type': 'Organization', name: site.name },
+    ...(d.price !== undefined && {
+      offers: {
+        '@type': 'Offer',
+        price: d.price,
+        priceCurrency: 'USD',
+        url: d.ticketUrl || url,
+        availability: d.status === 'Sold out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      },
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.babesover40.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Events', item: 'https://www.babesover40.com/events/' },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    ],
+  },
+];
+---
+<Base
+  title={`${d.title} | ${shortDate(d.start)} | Babes Over 40 Miami`}
+  description={d.summary}
+  image={d.poster}
+  imageAlt={d.posterAlt}
+  schema={schema}
+>
+  <section class="band band--tight">
+    <div class="wrap detail">
+      <div class="detail__main">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/events/">Events</a><span>/</span><span>{d.category}</span></nav>
+        <p class="label">{d.category}{isPast && ' · Past event'}</p>
+        <h1 class="display page">{d.title}</h1>
+        <p class="lede">{d.summary}</p>
+        {d.poster && <Image class="poster" src={d.poster} alt={d.posterAlt ?? `${d.title} event poster`} widths={[480, 760, 1080]} sizes="(max-width: 860px) 100vw, 640px" />}
+        <div class="prose"><Content /></div>
+      </div>
+
+      <aside class="facts" aria-label="Event details">
+        {isPast
+          ? <span class="pill pill--warn" style="align-self:start">This event has happened</span>
+          : d.status !== 'On sale' && <span class="pill pill--warn" style="align-self:start">{d.status}</span>}
+        <dl>
+          <dt>When</dt><dd>{longDate(d.start)}<br>{timeRange(d.start, d.end)} Eastern</dd>
+          <dt>Where</dt><dd>{d.online ? 'Online. The link arrives after you register.' : hasStreet ? <a href={mapsUrl(where)}>{d.venue}<br>{d.address}</a> : <>{d.venue}{d.address && <><br><small>{d.address}</small></>}</>}</dd>
+          {d.price !== undefined && <><dt>Price</dt><dd>{money(d.price)}{d.priceNote && <><br><small>{d.priceNote}</small></>}</dd></>}
+        </dl>
+        {canBuy && <a class="btn" href={d.ticketUrl}>Reserve a spot</a>}
+        {!isPast && !canBuy && <a class="btn" href="#join">Get the invitation first</a>}
+        {isPast && d.recap && <a class="btn" href={d.recap}>See the recap</a>}
+        {isPast && <a class="btn btn--ghost" href="/events/">See upcoming events</a>}
+        {!isPast && <a class="arrow" href={`/events/${e.id}.ics`}>Add to my calendar</a>}
+        <small>Questions? Email {site.email}</small>
+      </aside>
+    </div>
+  </section>
+</Base>
