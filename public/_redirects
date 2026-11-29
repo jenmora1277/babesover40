@@ -1,0 +1,19 @@
+# Old Wix URLs -> new URLs (301 = permanent, keeps Google rankings and shared links working).
+# Specific rules first; Netlify uses the first match.
+
+/event-details/the-secret-to-firmer-skin-healthy-aging-with-dr-sue-decotiis-1  /events/the-secret-to-firmer-skin-healthy-aging-with-dr-sue-decotiis/  301!
+/event-details/:slug   /events/:slug/      301!
+/event-list            /events/            301!
+/events-1              /events/            301!
+/post/:slug            /journal/:slug/     301!
+/blog                  /journal/           301!
+/blog/*                /journal/           301!
+/blank                 /privacy/           301!
+/blank-1               /accessibility/     301!
+/blank-2               /terms/             301!
+/blank-3               /refunds/           301!
+/profile/*             /about/             301!
+/home                  /                   301!
+
+# Bare domain and the netlify.app address -> www, so Google sees one site.
+https://babesover40.com/*         https://www.babesover40.com/:splat  301!
