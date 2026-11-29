@@ -1,0 +1,165 @@
+# B40 admin (Sveltia CMS). Jenn signs in at https://www.babesover40.com/admin/ with GitHub.
+# Each "Publish" saves a file to the GitHub repo; Netlify rebuilds the site in about a minute.
+
+backend:
+  name: github
+  repo: REPLACE-WITH-GITHUB-OWNER/babesover40   # e.g. jennmora/babesover40
+  branch: main
+  # Sign-in uses Netlify's built-in GitHub OAuth (Netlify > Site > Access & security > OAuth).
+
+site_url: https://www.babesover40.com
+display_url: https://www.babesover40.com
+logo:
+  src: /favicon.svg
+
+# Images are stored in src/assets/uploads. Events and posts reference them relatively
+# (../../assets/uploads/x.webp) so the site can resize them automatically.
+media_folder: src/assets/uploads
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      max_file_size: 20000000
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2000
+          height: 2000
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ---------------------------------------------------------------- Events
+  - name: events
+    label: Events
+    label_singular: Event
+    icon: event
+    description: Every event, past and upcoming. Events move to “Where we’ve been” by themselves once they end.
+    folder: src/content/events
+    media_folder: ../../assets/uploads
+    public_folder: ../../assets/uploads
+    create: true
+    slug: "{{title}}"
+    identifier_field: title
+    summary: "{{start | date('MMM D, YYYY')}} · {{title}}{{draft | ternary(' (draft)', '')}}"
+    sortable_fields: [start, title]
+    preview_path: /events/{{slug}}/
+    fields:
+      - { name: title, label: Event name, widget: string, hint: "Say what it is, e.g. “Sunset Yoga & Sound Bath”. Google shows this." }
+      - name: category
+        label: Type
+        widget: select
+        options: [Pilates, Fitness, Wellness talk, Beauty, Social, Retreat]
+      - name: start
+        label: Starts
+        widget: datetime
+        input_timezone: America/New_York
+        hint: Miami time.
+      - name: end
+        label: Ends
+        widget: datetime
+        input_timezone: America/New_York
+        required: false
+        hint: Optional, but Google likes it.
+      - { name: online, label: Online event (Zoom), widget: boolean, default: false }
+      - { name: venue, label: Venue name, widget: string, hint: "e.g. Yaya Coastal Cuisine. For Zoom events, write “Live on Zoom”." }
+      - { name: address, label: Street address, widget: string, required: false, hint: "e.g. 2833 Bird Ave, Miami, FL 33133. Turns into a map link." }
+      - { name: price, label: Price (USD), widget: number, value_type: float, required: false, hint: Leave empty if not decided yet. Use 0 for free. }
+      - { name: priceNote, label: Price note, widget: string, required: false, hint: "e.g. Early bird for the first 10 spots. $225 after that." }
+      - { name: ticketUrl, label: Ticket link, widget: string, required: false, hint: "Paste the Stripe payment link (or Eventbrite/Luma page). The “Reserve a spot” button goes here. Empty = button says “Get the invitation first”." }
+      - name: status
+        label: Ticket status
+        widget: select
+        default: On sale
+        options: ["On sale", "Coming soon", "Sold out", "Cancelled", "Postponed"]
+      - { name: summary, label: Short description, widget: text, hint: "One or two sentences, under 200 characters. Shows in the event list and in Google results." }
+      - { name: poster, label: Poster or photo, widget: image, required: false, hint: Vertical (4:5) works best. }
+      - { name: posterAlt, label: Describe the image, widget: string, required: false, hint: "For blind visitors and Google, e.g. “Poster for Yacht Pilates, Aug 22, 4–8 PM”." }
+      - { name: recap, label: Recap link (after the event), widget: string, required: false, hint: "e.g. /journal/your-recap-post/" }
+      - { name: draft, label: Hide from the site (draft), widget: boolean, default: false }
+      - { name: body, label: Full details, widget: markdown, hint: "What’s included, what to bring, dress code. Use headings and bullet lists." }
+
+  # ---------------------------------------------------------------- Journal
+  - name: posts
+    label: Journal
+    label_singular: Post
+    icon: edit_note
+    description: Blog posts, event recaps, tips.
+    folder: src/content/posts
+    media_folder: ../../assets/uploads
+    public_folder: ../../assets/uploads
+    create: true
+    slug: "{{title}}"
+    identifier_field: title
+    summary: "{{date | date('MMM D, YYYY')}} · {{title}}{{draft | ternary(' (draft)', '')}}"
+    sortable_fields: [date, title]
+    preview_path: /journal/{{slug}}/
+    fields:
+      - { name: title, label: Title, widget: string, hint: "Use words people search for, e.g. “Pilates for Women Over 40: What I Wish I’d Known”." }
+      - { name: date, label: Publish date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - name: topic
+        label: Topic
+        widget: select
+        default: Event recap
+        options: [Event recap, Wellness, Beauty, Fitness, Friendship, Style & home]
+      - { name: description, label: Short description, widget: text, hint: "Under 200 characters. This is the snippet Google shows." }
+      - { name: cover, label: Cover photo, widget: image, required: false }
+      - { name: coverAlt, label: Describe the cover photo, widget: string, required: false }
+      - { name: videoUrl, label: Video link (YouTube/Instagram), widget: string, required: false }
+      - { name: draft, label: Hide from the site (draft), widget: boolean, default: false }
+      - { name: body, label: Post, widget: markdown }
+
+  # ---------------------------------------------------------------- Site text
+  - name: settings
+    label: Site text & links
+    icon: settings
+    files:
+      - name: site
+        label: Home page text, email & social links
+        file: src/data/site.json
+        fields:
+          - { name: name, label: Site name, widget: string }
+          - { name: city, label: City, widget: string }
+          - { name: email, label: Contact email, widget: string }
+          - { name: founder, label: Founder name, widget: string }
+          - { name: heroEyebrow, label: Small line above the headline, widget: string }
+          - { name: heroTitle, label: Home headline, widget: string, hint: "Put *stars* around the words that should be pink italic." }
+          - { name: heroText, label: Home intro, widget: text }
+          - { name: joinTitle, label: Sign-up headline, widget: string, hint: "Stars make pink italic, as above." }
+          - { name: joinText, label: Sign-up text, widget: text }
+          - { name: instagram, label: Instagram link, widget: string }
+          - { name: facebook, label: Facebook link, widget: string }
+          - { name: youtube, label: YouTube link, widget: string }
+      - name: testimonials
+        label: Testimonials
+        file: src/data/testimonials.json
+        fields:
+          - name: items
+            label: Testimonials
+            label_singular: Testimonial
+            widget: list
+            summary: "{{name}}: {{headline}}"
+            fields:
+              - { name: headline, label: Headline quote, widget: string }
+              - { name: quote, label: Full quote, widget: text }
+              - { name: name, label: Name, widget: string }
+              - { name: place, label: Neighborhood or city, widget: string, required: false }
+
+  # ---------------------------------------------------------------- Policies
+  - name: pages
+    label: Policy pages
+    icon: gavel
+    folder: src/content/pages
+    create: false
+    delete: false
+    identifier_field: title
+    preview_path: /{{slug}}/
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Short description, widget: string }
+      - { name: updated, label: Last updated, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: body, label: Text, widget: markdown }
