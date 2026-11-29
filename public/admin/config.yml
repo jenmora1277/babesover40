@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: REPLACE-WITH-GITHUB-OWNER/babesover40   # e.g. jennmora/babesover40
+  repo: jenmora1277/babesover40
   branch: main
   # Sign-in uses Netlify's built-in GitHub OAuth (Netlify > Site > Access & security > OAuth).
 
