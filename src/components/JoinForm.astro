@@ -1,0 +1,26 @@
+---
+import site from '../data/site.json';
+import { accent } from '../lib/util';
+// Netlify Forms picks this form up at deploy time (data-netlify) and stores every
+// sign-up under Site > Forms > inner-circle, with email notifications to Jenn.
+---
+<section class="band" id="join">
+  <div class="wrap join">
+    <div class="join__copy">
+      <p class="label">The Inner Circle</p>
+      <h2 class="display" set:html={accent(site.joinTitle)} />
+      <p class="lede">{site.joinText}</p>
+    </div>
+    <form class="signup" name="inner-circle" method="POST" action="/welcome/" data-netlify="true" netlify-honeypot="company">
+      <input type="hidden" name="form-name" value="inner-circle">
+      <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+      <div class="row">
+        <label for="first">First name<input id="first" name="first" autocomplete="given-name" required></label>
+        <label for="last">Last name<input id="last" name="last" autocomplete="family-name"></label>
+      </div>
+      <label for="email">Email<input id="email" name="email" type="email" autocomplete="email" required></label>
+      <button class="btn" type="submit">Join the Inner Circle</button>
+      <p class="note">By joining you agree to receive event emails from Babes Over 40. <a href="/privacy/">Privacy</a></p>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import { day, mon, year, timeRange, money, endsAt, type Ev } from '../lib/util';
+interface Props { e: Ev; upcoming?: boolean }
+const { e, upcoming = false } = Astro.props;
+const d = e.data;
+const href = `/events/${e.id}/`;
+const meta = [d.category, d.online ? 'Online' : d.venue, timeRange(d.start, d.end), money(d.price)].filter(Boolean).join(' · ');
+const warn = ['Sold out', 'Cancelled', 'Postponed'].includes(d.status);
+---
+<li data-end={endsAt(e).toISOString()}>
+  <div class="date" aria-hidden="true"><b>{day(d.start)}</b><span>{mon(d.start)} {year(d.start)}</span></div>
+  <div class="ev">
+    <p class="meta">{meta}</p>
+    <h3><a href={href}>{d.title}</a></h3>
+    <p>{d.summary}</p>
+    {upcoming && warn && <p><span class="pill pill--warn">{d.status}</span></p>}
+  </div>
+  {d.poster ? <Image class="thumb" src={d.poster} alt="" width={144} loading="lazy" /> : <span />}
+  <a class="arrow" href={href} aria-label={`${upcoming ? 'Reserve' : 'Details'}: ${d.title}`}>
+    {upcoming ? (d.ticketUrl && d.status === 'On sale' ? 'Reserve a spot' : 'Details') : d.recap ? 'See the recap' : 'Details'}
+  </a>
+</li>

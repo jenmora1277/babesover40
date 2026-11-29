@@ -1,0 +1,18 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { shortDate, readingTime } from '../lib/util';
+interface Props { posts: CollectionEntry<'posts'>[] }
+const { posts } = Astro.props;
+---
+<div class="posts">
+  {posts.map((p) => (
+    <a href={`/journal/${p.id}/`}>
+      {p.data.cover
+        ? <Image src={p.data.cover} alt="" width={480} loading="lazy" />
+        : <span class="ph" aria-hidden="true">{p.data.topic}</span>}
+      <h3>{p.data.title}</h3>
+      <small>{p.data.topic} · {shortDate(p.data.date)} · {readingTime(p.body)} min read</small>
+    </a>
+  ))}
+</div>

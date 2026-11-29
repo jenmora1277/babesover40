@@ -1,0 +1,38 @@
+---
+import EventRow from './EventRow.astro';
+import type { Ev } from '../lib/util';
+interface Props { upcoming: Ev[]; past: Ev[]; pastLimit?: number }
+const { upcoming, past, pastLimit } = Astro.props;
+const shownPast = pastLimit ? past.slice(0, pastLimit) : past;
+---
+<div class="next" id="next-empty" hidden={upcoming.length > 0}>
+  <p><strong>The next date is being planned.</strong>Inner Circle members get the invitation first, and small events fill fast.</p>
+  <a class="btn" href="#join">Tell me first</a>
+</div>
+<ol class="events events--up" id="upcoming">
+  {upcoming.map((e) => <EventRow e={e} upcoming />)}
+</ol>
+
+{shownPast.length > 0 && <h3 class="sub">Where we’ve been</h3>}
+<ol class="events" id="past">
+  {shownPast.map((e) => <EventRow e={e} />)}
+</ol>
+
+<script>
+  // The site is rebuilt whenever Jenn saves, plus once a day. This covers the gap:
+  // an event that ends between rebuilds moves out of "upcoming" in the visitor's browser.
+  const up = document.getElementById('upcoming');
+  const past = document.getElementById('past');
+  if (up && past) {
+    const now = Date.now();
+    up.querySelectorAll<HTMLElement>('li[data-end]').forEach((li) => {
+      if (Date.parse(li.dataset.end!) < now) {
+        li.querySelector('.pill')?.remove();
+        const a = li.querySelector('.arrow');
+        if (a) a.textContent = 'Details';
+        past.prepend(li);
+      }
+    });
+    if (!up.children.length) document.getElementById('next-empty')?.removeAttribute('hidden');
+  }
+</script>
