@@ -3,7 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostGrid from '../../components/PostGrid.astro';
-import { getPosts, longDate, readingTime } from '../../lib/util';
+import { getPosts, longDay, readingTime } from '../../lib/util';
 import site from '../../data/site.json';
 
 export async function getStaticPaths() {
@@ -44,7 +44,7 @@ const schema = [
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/journal/">Journal</a><span>/</span><span>{d.topic}</span></nav>
       <p class="label">{d.topic}</p>
       <h1 class="display page">{d.title}</h1>
-      <p class="crumbs">By <a href="/about/">{site.founder}</a> · <time datetime={d.date.toISOString()}>{longDate(d.date)}</time> · {readingTime(p.body)} min read</p>
+      <p class="crumbs">By <a href="/about/">{site.founder}</a> · <time datetime={d.date.toISOString()}>{longDay(d.date)}</time> · {readingTime(p.body)} min read</p>
       {d.cover && <Image class="poster" src={d.cover} alt={d.coverAlt ?? ''} widths={[480, 760, 1200]} sizes="(max-width: 800px) 100vw, 760px" loading="eager" />}
       <div class="prose"><Content /></div>
       {d.videoUrl && <p><a class="btn" href={d.videoUrl}>Watch the video</a></p>}
