@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostGrid from '../../components/PostGrid.astro';
+import { getPosts } from '../../lib/util';
+const posts = await getPosts();
+---
+<Base
+  title="Journal: Wellness, Beauty & Friendship After 40 | Babes Over 40"
+  description="Event recaps, wellness and beauty tips, and real talk about friendship after 40 from the Babes Over 40 community in Miami."
+>
+  <section class="band band--tint">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Journal</span></nav>
+          <h1 class="display page">Inside <em>B40</em></h1>
+        </div>
+        <p class="lede">Event recaps, wellness and beauty after 40, and the friendships that come out of it.</p>
+      </div>
+      <PostGrid posts={posts} />
+    </div>
+  </section>
+</Base>

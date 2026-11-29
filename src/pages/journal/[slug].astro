@@ -1,0 +1,61 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostGrid from '../../components/PostGrid.astro';
+import { getPosts, longDate, readingTime } from '../../lib/util';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p) => ({ params: { slug: p.id }, props: { p, more: posts.filter((x) => x.id !== p.id).slice(0, 3) } }));
+}
+const { p, more } = Astro.props as { p: CollectionEntry<'posts'>; more: CollectionEntry<'posts'>[] };
+const d = p.data;
+const { Content } = await render(p);
+const url = new URL(`/journal/${p.id}/`, Astro.site).href;
+const coverAbs = d.cover ? new URL((await getImage({ src: d.cover, width: 1200, format: 'jpg' })).src, Astro.site).href : undefined;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: d.title,
+    description: d.description,
+    datePublished: d.date.toISOString(),
+    mainEntityOfPage: url,
+    ...(coverAbs && { image: [coverAbs] }),
+    author: { '@type': 'Person', name: site.founder, url: 'https://www.babesover40.com/about/' },
+    publisher: { '@id': 'https://www.babesover40.com/#org' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.babesover40.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Journal', item: 'https://www.babesover40.com/journal/' },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    ],
+  },
+];
+---
+<Base title={`${d.title} | Babes Over 40`} description={d.description} image={d.cover} imageAlt={d.coverAlt} type="article" schema={schema}>
+  <article class="band band--tight">
+    <div class="wrap narrow" style="display:flex;flex-direction:column;gap:22px">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/journal/">Journal</a><span>/</span><span>{d.topic}</span></nav>
+      <p class="label">{d.topic}</p>
+      <h1 class="display page">{d.title}</h1>
+      <p class="crumbs">By <a href="/about/">{site.founder}</a> · <time datetime={d.date.toISOString()}>{longDate(d.date)}</time> · {readingTime(p.body)} min read</p>
+      {d.cover && <Image class="poster" src={d.cover} alt={d.coverAlt ?? ''} widths={[480, 760, 1200]} sizes="(max-width: 800px) 100vw, 760px" loading="eager" />}
+      <div class="prose"><Content /></div>
+      {d.videoUrl && <p><a class="btn" href={d.videoUrl}>Watch the video</a></p>}
+    </div>
+  </article>
+  {more.length > 0 && (
+    <section class="band band--tint">
+      <div class="wrap">
+        <div class="head"><div><p class="label">Keep reading</p><h2 class="display">More from <em>the journal</em></h2></div></div>
+        <PostGrid posts={more} />
+      </div>
+    </section>
+  )}
+</Base>
