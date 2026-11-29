@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title="You’re in | Babes Over 40" description="Welcome to the B40 Inner Circle." noindex join={false}>
+  <section class="band">
+    <div class="wrap narrow" style="display:flex;flex-direction:column;gap:22px">
+      <p class="label">The Inner Circle</p>
+      <h1 class="display page">You’re in, <em>babe.</em></h1>
+      <p class="lede">You’ll get an email as soon as the next event opens, before it’s announced anywhere else. While you wait, come say hi on Instagram.</p>
+      <p style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn" href={site.instagram}>Follow on Instagram</a>
+        <a class="btn btn--ghost" href="/events/">See events</a>
+      </p>
+    </div>
+  </section>
+</Base>

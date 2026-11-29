@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import EventLists from '../components/EventLists.astro';
+import PostGrid from '../components/PostGrid.astro';
+import site from '../data/site.json';
+import testimonials from '../data/testimonials.json';
+import { getEvents, getPosts, accent } from '../lib/util';
+import classImg from '../assets/uploads/pilates-class.webp';
+import yayaImg from '../assets/uploads/sound-healing-2.webp';
+import spinImg from '../assets/uploads/spin-party-glow.webp';
+import jennImg from '../assets/uploads/jennifer-mora.webp';
+
+const { upcoming, past } = await getEvents();
+const posts = (await getPosts()).slice(0, 3);
+---
+<Base
+  title="Babes Over 40 (B40) | Events & Community for Women Over 40 in Miami"
+  description="B40 is a Miami community for women over 40: Pilates mornings, wellness talks with doctors, spin parties and happy hours. Join the Inner Circle to hear about the next event first."
+  image={yayaImg}
+  imageAlt="Women on pink mats at an outdoor B40 Pilates class under palm trees in Miami"
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: 'https://www.babesover40.com/',
+    publisher: { '@id': 'https://www.babesover40.com/#org' },
+  }}
+>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__copy">
+        <p class="label">{site.heroEyebrow}</p>
+        <h1 class="display" set:html={accent(site.heroTitle)} />
+        <p class="lede">{site.heroText}</p>
+        <div class="hero__cta">
+          <a class="btn" href="#join">Join the Inner Circle</a>
+          <a class="btn btn--ghost" href="/events/">See events</a>
+        </div>
+        <ul class="tags" aria-label="What we do">
+          <li>Pilates</li><li>Sound healing</li><li>Wellness talks</li><li>Spin parties</li><li>Happy hours</li>
+        </ul>
+      </div>
+      <figure class="collage">
+        <Image class="wide" src={classImg} alt="Women following an instructor through a Pilates stretch at a B40 class" widths={[600, 900, 1080]} sizes="(max-width: 860px) 100vw, 560px" loading="eager" fetchpriority="high" />
+        <Image class="tall" src={yayaImg} alt="Outdoor B40 Pilates class on pink mats under palm trees at Yaya Coastal Cuisine" widths={[300, 560]} sizes="(max-width: 860px) 50vw, 280px" />
+        <Image class="tall" src={spinImg} alt="B40 members with glow sticks at the party cycling class" widths={[300, 560]} sizes="(max-width: 860px) 50vw, 280px" />
+        <figcaption>Real B40 mornings: Pilates class, Pilates and sound healing at Yaya Coastal Cuisine, the spin party in Pembroke Pines.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band band--tint" id="events">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="label">Events in Miami</p>
+          <h2 class="display">Curated <em>experiences</em></h2>
+        </div>
+        <a class="arrow" href="/events/">All events</a>
+      </div>
+      <EventLists upcoming={upcoming} past={past} pastLimit={3} />
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="label">How it works</p>
+          <h2 class="display">Three steps to <em>your first event</em></h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><h3>Join the Inner Circle</h3><p>Leave your name and email. That’s the whole sign-up.</p></li>
+        <li><h3>Get the invitation first</h3><p>Each event goes to members before anyone else, with the date, place and price up front.</p></li>
+        <li><h3>Show up exactly as you are</h3><p>Come solo or bring a friend. Most women arrive knowing no one and leave with plans for the next one.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band band--tint">
+    <div class="wrap jenn">
+      <Image src={jennImg} alt="Jennifer Mora, founder of Babes Over 40" widths={[420, 700]} sizes="(max-width: 860px) 90vw, 420px" />
+      <div class="jenn__copy">
+        <p class="label">Meet Jenn</p>
+        <h2 class="display">Hi, I’m <em>Jennifer Mora.</em></h2>
+        <p>I’m the founder of Babes Over 40. As an interior designer, I’ve always believed beautiful spaces bring people together. B40 was created with that same philosophy: a beautiful community where women over 40 can connect, grow, and celebrate this incredible stage of life.</p>
+        <p class="pull">Life doesn’t slow down after 40. It gets even better.</p>
+        <p><a class="arrow" href="/about/">Read Jenn’s story</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="label">From the women who come</p>
+          <h2 class="display">Friendships that <em>last past the event</em></h2>
+        </div>
+      </div>
+      <div class="voices">
+        {testimonials.items.map((t) => (
+          <figure>
+            <h3>“{t.headline}”</h3>
+            <blockquote>{t.quote}</blockquote>
+            <figcaption>{t.name}{t.place && `, ${t.place}`}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="band band--tint">
+      <div class="wrap">
+        <div class="head">
+          <div>
+            <p class="label">Journal</p>
+            <h2 class="display">Inside <em>B40</em></h2>
+          </div>
+          <a class="arrow" href="/journal/">All stories</a>
+        </div>
+        <PostGrid posts={posts} />
+      </div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,22 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { longDate } from '../lib/util';
+
+// Policy pages: /privacy/, /terms/, /refunds/, /accessibility/ (edited under "Pages" in the admin).
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((p) => ({ params: { page: p.id }, props: { p } }));
+}
+const { p } = Astro.props as { p: CollectionEntry<'pages'> };
+const { Content } = await render(p);
+---
+<Base title={`${p.data.title} | Babes Over 40`} description={p.data.description}>
+  <section class="band band--tight">
+    <div class="wrap narrow" style="display:flex;flex-direction:column;gap:22px">
+      <h1 class="display page">{p.data.title}</h1>
+      <p class="crumbs">Last updated {longDate(p.data.updated)}</p>
+      <div class="prose"><Content /></div>
+    </div>
+  </section>
+</Base>

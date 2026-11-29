@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import jennImg from '../assets/uploads/jennifer-mora.webp';
+import swag from '../assets/uploads/sound-healing-5.webp';
+---
+<Base
+  title="Meet Jennifer Mora, Founder of Babes Over 40 (B40) | Miami"
+  description="Jennifer Mora is a Miami interior designer and the founder of Babes Over 40, a community where women over 40 connect through wellness, Pilates, beauty and friendship."
+  image={jennImg}
+  imageAlt="Jennifer Mora, founder of Babes Over 40"
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    mainEntity: {
+      '@type': 'Person',
+      name: site.founder,
+      jobTitle: 'Founder, Babes Over 40; Interior designer',
+      worksFor: { '@id': 'https://www.babesover40.com/#org' },
+      sameAs: [site.instagram],
+    },
+  }}
+>
+  <section class="band band--tint">
+    <div class="wrap jenn">
+      <Image src={jennImg} alt="Jennifer Mora, founder of Babes Over 40" widths={[420, 700]} sizes="(max-width: 860px) 90vw, 420px" loading="eager" />
+      <div class="jenn__copy">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Meet Jenn</span></nav>
+        <h1 class="display page">Hi, I’m <em>Jennifer Mora.</em></h1>
+        <p>I’m the founder of Babes Over 40 (B40). As an interior designer, I’ve always believed beautiful spaces bring people together. B40 was created with that same philosophy: a beautiful community where women over 40 can connect, grow, and celebrate this incredible stage of life.</p>
+        <p>From luxury wellness experiences and Pilates events to conversations about beauty, fashion, travel, mindset and home, B40 is a place where every woman feels seen, inspired and empowered.</p>
+        <p class="pull">Because life doesn’t slow down after 40. It gets even better.</p>
+        <p><a class="arrow" href={site.instagram}>Follow B40 on Instagram</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap jenn">
+      <div class="jenn__copy">
+        <p class="label">What a B40 event feels like</p>
+        <h2 class="display">Movement, <em>then brunch.</em></h2>
+        <p>Most events pair something good for your body with time to actually talk: Pilates, then mimosas; a doctor’s talk, then tapas and wine; a spin class to the music we grew up on. Groups stay small so nobody gets lost in the crowd.</p>
+        <p>Many women come alone. That’s the point. You leave with new numbers in your phone and plans for the next one.</p>
+        <p><a class="btn" href="/events/">See events</a></p>
+      </div>
+      <Image src={swag} alt="B40 gift bag with a B40 cap, skincare and wellness samples" widths={[420, 700]} sizes="(max-width: 860px) 90vw, 420px" />
+    </div>
+  </section>
+</Base>
