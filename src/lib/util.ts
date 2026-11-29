@@ -10,6 +10,12 @@ export const mon = fmt({ month: 'short' });
 export const year = fmt({ year: 'numeric' });
 export const longDate = fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 export const shortDate = fmt({ month: 'short', day: 'numeric', year: 'numeric' });
+// Date-only fields (post dates, "last updated") are stored as midnight UTC.
+// Format them in UTC so June 17 doesn't show as June 16 in Miami time.
+const fmtDay = (opts: Intl.DateTimeFormatOptions) => (d: Date) =>
+  new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...opts }).format(d);
+export const longDay = fmtDay({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+export const shortDay = fmtDay({ month: 'short', day: 'numeric', year: 'numeric' });
 const timeOnly = fmt({ hour: 'numeric', minute: '2-digit' });
 export const time = (d: Date) => timeOnly(d).replace(':00', '');
 
