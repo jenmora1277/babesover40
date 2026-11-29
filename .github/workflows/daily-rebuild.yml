@@ -1,0 +1,18 @@
+# Rebuilds the site every morning so finished events move to "Where we've been"
+# and Google's event data stays current. Needs a repo secret NETLIFY_BUILD_HOOK
+# (Netlify > Site configuration > Build & deploy > Build hooks > Add build hook).
+name: Daily rebuild
+on:
+  schedule:
+    - cron: "17 9 * * *" # 4:17 or 5:17 AM Miami time
+  workflow_dispatch:
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "NETLIFY_BUILD_HOOK secret not set; skipping."; exit 0; fi
+          curl -fsS -X POST -d '{}' "$HOOK"
