@@ -45,6 +45,15 @@ const blocks = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
 <!doctype html>
 <html lang="en">
 <head>
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, saved = null;
+      try { saved = localStorage.getItem('b40-theme'); } catch (e) {}
+      if (saved === 'light' || saved === 'dark') d.dataset.theme = saved;
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      d.dataset.mode = dark ? 'dark' : 'light';
+    })();
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
@@ -60,7 +69,8 @@ const blocks = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
   <meta property="og:image:alt" content={imageAlt ?? 'Babes Over 40 members at an outdoor Pilates class in Miami'}>
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#823C2E">
+  <meta name="theme-color" content="#FFF8F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1D0E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="Babes Over 40 Journal" href="/rss.xml">
   <link rel="sitemap" href="/sitemap-index.xml">
@@ -87,6 +97,10 @@ const blocks = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
         </nav>
       </details>
       <a class="btn btn--sm" href={join ? '#join' : '/#join'}>Join</a>
+      <button class="theme" id="theme-toggle" type="button" aria-label="Switch to night mode" title="Day / night">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
     </div>
   </header>
 
@@ -121,5 +135,21 @@ const blocks = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
       </div>
     </div>
   </footer>
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, btn = document.getElementById('theme-toggle');
+      function label() { btn.setAttribute('aria-label', d.dataset.mode === 'dark' ? 'Switch to day mode' : 'Switch to night mode'); }
+      label();
+      btn.addEventListener('click', function () {
+        var next = d.dataset.mode === 'dark' ? 'light' : 'dark';
+        d.dataset.theme = next; d.dataset.mode = next; label();
+        try { localStorage.setItem('b40-theme', next); } catch (e) {}
+      });
+      // Follow the device setting live, unless the visitor has picked a mode.
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+        if (!d.dataset.theme) { d.dataset.mode = e.matches ? 'dark' : 'light'; label(); }
+      });
+    })();
+  </script>
 </body>
 </html>

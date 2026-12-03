@@ -15,13 +15,29 @@
   --wrap: 1180px;
   color-scheme: light;
 }
+/* Night mode: follows the phone/computer setting until the visitor taps the
+   sun/moon button, which sets data-theme on <html> and remembers the choice. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #1D0E0C; --surface: #2C1713; --ink: #F9EAE4; --muted: #C7A69C;
     --brand: #EBA58F; --pop: #F27A97; --line: #482822;
     --btn-bg: #F6E4DD; --btn-fg: #2A1310; color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #1D0E0C; --surface: #2C1713; --ink: #F9EAE4; --muted: #C7A69C;
+  --brand: #EBA58F; --pop: #F27A97; --line: #482822;
+  --btn-bg: #F6E4DD; --btn-fg: #2A1310; color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* Day/night toggle: shows a moon in day mode, a sun in night mode. */
+.theme { display: grid; place-items: center; width: 40px; height: 40px; flex: none; padding: 0; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; transition: border-color .15s ease, color .15s ease; }
+.theme:hover { border-color: var(--brand); color: var(--brand); }
+.theme svg { width: 18px; height: 18px; }
+.theme .sun { display: none; }
+:root[data-mode="dark"] .theme .sun { display: block; }
+:root[data-mode="dark"] .theme .moon { display: none; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
